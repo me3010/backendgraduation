@@ -1,0 +1,2720 @@
+openapi: 3.0.3
+info:
+  title: NutriWise / NutriAI API
+  version: 1.0.0
+  description: >-
+    RESTful API documentation for NutriWise / NutriAI nutrition, hydration,
+    progress tracking, recipes, custom foods, user profile management, and AI
+    nutrition & vision endpoints.
+
+servers:
+  - url: https://your-project-name.vercel.app/api/v1
+    description: Vercel Production / Deployment API v1 server
+  - url: http://localhost:5000/api/v1
+    description: Local / Development API v1 server
+
+tags:
+  - name: Auth
+    description: Authentication, OTP verification, Google login, session management, and token refresh
+  - name: Users
+    description: User profile, goals, health conditions, notification preferences, and admin user management
+  - name: Foods
+    description: System and custom food items with nutritional macros and alternative measures
+  - name: Recipes
+    description: System and custom recipes with automatic nutrient calculation and favorites
+  - name: Water
+    description: Daily water intake tracking and hydration goals
+  - name: Progress
+    description: Weight, daily nutrition/water stats, energy level, notes, and progress photos
+  - name: AI
+    description: Personalized AI nutrition plans, meal image vision analysis, item recalculation, and AI chat
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT Access Token sent in the Authorization header as "Bearer <token>"
+    RefreshCookieAuth:
+      type: apiKey
+      in: cookie
+      name: refreshToken
+      description: HTTP-only cookie containing the rotating refresh token
+
+  schemas:
+    ServingUnit:
+      type: string
+      enum: [g, ml, piece, cup, tbsp, tsp, slice]
+
+    AltMeasure:
+      type: object
+      required:
+        - unit
+        - equivalentInServingUnit
+      properties:
+        unit:
+          $ref: "#/components/schemas/ServingUnit"
+        equivalentInServingUnit:
+          type: number
+          minimum: 0.1
+          example: 150
+
+    FoodCategory:
+      type: string
+      enum:
+        - protein
+        - carbs
+        - fats
+        - fruits
+        - vegetables
+        - dairy
+        - beverages
+        - snacks
+        - other
+
+    MealType:
+      type: string
+      enum: [breakfast, lunch, dinner, snack, dessert]
+
+    Food:
+      type: object
+      properties:
+        _id:
+          type: string
+          example: 66f1234567890abcdef12345
+        name:
+          type: string
+          maxLength: 120
+          example: grilled chicken breast
+        calories:
+          type: number
+          minimum: 0
+          example: 165
+        protein:
+          type: number
+          minimum: 0
+          example: 31
+        carbs:
+          type: number
+          minimum: 0
+          example: 0
+        fats:
+          type: number
+          minimum: 0
+          example: 3.6
+        fiber:
+          type: number
+          minimum: 0
+          default: 0
+          example: 0
+        sugar:
+          type: number
+          minimum: 0
+          default: 0
+          example: 0
+        sodium:
+          type: number
+          minimum: 0
+          default: 0
+          example: 74
+        potassium:
+          type: number
+          minimum: 0
+          default: 0
+          example: 256
+        cholesterol:
+          type: number
+          minimum: 0
+          default: 0
+          example: 85
+        servingSize:
+          type: number
+          minimum: 0.1
+          default: 100
+          example: 100
+        servingUnit:
+          $ref: "#/components/schemas/ServingUnit"
+        altMeasures:
+          type: array
+          items:
+            $ref: "#/components/schemas/AltMeasure"
+        category:
+          $ref: "#/components/schemas/FoodCategory"
+        mealTypes:
+          type: array
+          items:
+            $ref: "#/components/schemas/MealType"
+        image:
+          type: string
+          example: https://res.cloudinary.com/demo/image/upload/food.jpg
+        isCustom:
+          type: boolean
+          default: false
+        isVerified:
+          type: boolean
+          default: false
+        createdBy:
+          type: string
+          nullable: true
+          example: null
+        macrosSummary:
+          type: object
+          properties:
+            calories:
+              type: number
+            protein:
+              type: number
+            carbs:
+              type: number
+            fats:
+              type: number
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CreateFoodRequest:
+      type: object
+      required:
+        - name
+        - calories
+        - protein
+        - carbs
+        - fats
+        - servingSize
+        - servingUnit
+      properties:
+        name:
+          type: string
+          maxLength: 120
+          example: Brown Rice
+        calories:
+          type: number
+          minimum: 0
+          example: 112
+        protein:
+          type: number
+          minimum: 0
+          example: 2.3
+        carbs:
+          type: number
+          minimum: 0
+          example: 23.5
+        fats:
+          type: number
+          minimum: 0
+          example: 0.8
+        fiber:
+          type: number
+          minimum: 0
+          default: 0
+        sugar:
+          type: number
+          minimum: 0
+          default: 0
+        sodium:
+          type: number
+          minimum: 0
+          default: 0
+        potassium:
+          type: number
+          minimum: 0
+          default: 0
+        cholesterol:
+          type: number
+          minimum: 0
+          default: 0
+        servingSize:
+          type: number
+          minimum: 0.1
+          default: 100
+        servingUnit:
+          $ref: "#/components/schemas/ServingUnit"
+        altMeasures:
+          type: array
+          items:
+            $ref: "#/components/schemas/AltMeasure"
+        category:
+          $ref: "#/components/schemas/FoodCategory"
+          default: other
+        mealTypes:
+          type: array
+          items:
+            $ref: "#/components/schemas/MealType"
+          default: [breakfast, lunch, dinner, snack]
+        image:
+          type: string
+          nullable: true
+        avatar:
+          type: string
+          format: binary
+          description: Optional image file uploaded via multipart/form-data
+        isCustom:
+          type: boolean
+          default: false
+        isVerified:
+          type: boolean
+          default: false
+        createdBy:
+          type: string
+          nullable: true
+
+    UpdateFoodRequest:
+      type: object
+      minProperties: 1
+      properties:
+        name:
+          type: string
+          maxLength: 120
+        calories:
+          type: number
+          minimum: 0
+        protein:
+          type: number
+          minimum: 0
+        carbs:
+          type: number
+          minimum: 0
+        fats:
+          type: number
+          minimum: 0
+        fiber:
+          type: number
+          minimum: 0
+        sugar:
+          type: number
+          minimum: 0
+        sodium:
+          type: number
+          minimum: 0
+        potassium:
+          type: number
+          minimum: 0
+        cholesterol:
+          type: number
+          minimum: 0
+        servingSize:
+          type: number
+          minimum: 0.1
+        servingUnit:
+          $ref: "#/components/schemas/ServingUnit"
+        altMeasures:
+          type: array
+          items:
+            $ref: "#/components/schemas/AltMeasure"
+        category:
+          $ref: "#/components/schemas/FoodCategory"
+        mealTypes:
+          type: array
+          items:
+            $ref: "#/components/schemas/MealType"
+        image:
+          type: string
+          nullable: true
+        avatar:
+          type: string
+          format: binary
+        isCustom:
+          type: boolean
+        isVerified:
+          type: boolean
+        createdBy:
+          type: string
+          nullable: true
+
+    RecipeIngredient:
+      type: object
+      required:
+        - food
+        - amount
+        - unit
+      properties:
+        food:
+          type: string
+          example: 66f1234567890abcdef12345
+        amount:
+          type: number
+          minimum: 0.1
+          example: 200
+        unit:
+          $ref: "#/components/schemas/ServingUnit"
+
+    RecipeCategory:
+      type: string
+      enum: [breakfast, lunch, dinner, snack, dessert, other]
+
+    Recipe:
+      type: object
+      properties:
+        _id:
+          type: string
+        name:
+          type: string
+          maxLength: 140
+          example: high protein chicken bowl
+        description:
+          type: string
+          example: Healthy meal prep bowl
+        ingredients:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecipeIngredient"
+        totalCalories:
+          type: number
+          minimum: 0
+        totalProtein:
+          type: number
+          minimum: 0
+        totalCarbs:
+          type: number
+          minimum: 0
+        totalFats:
+          type: number
+          minimum: 0
+        totalSugar:
+          type: number
+          minimum: 0
+        totalFiber:
+          type: number
+          minimum: 0
+        totalSodium:
+          type: number
+          minimum: 0
+        totalPotassium:
+          type: number
+          minimum: 0
+        totalCholesterol:
+          type: number
+          minimum: 0
+        servings:
+          type: integer
+          minimum: 1
+          default: 1
+        prepTime:
+          type: number
+          minimum: 0
+          default: 0
+        cookTime:
+          type: number
+          minimum: 0
+          default: 0
+        instructions:
+          type: array
+          items:
+            type: string
+        image:
+          type: string
+        category:
+          $ref: "#/components/schemas/RecipeCategory"
+        isCustom:
+          type: boolean
+          default: false
+        createdBy:
+          type: string
+          nullable: true
+        perServing:
+          type: object
+          properties:
+            calories:
+              type: number
+            protein:
+              type: number
+            carbs:
+              type: number
+            fats:
+              type: number
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CreateRecipeRequest:
+      type: object
+      required:
+        - name
+        - ingredients
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 140
+          example: Chicken & Quinoa Bowl
+        description:
+          type: string
+          maxLength: 500
+        ingredients:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/RecipeIngredient"
+        servings:
+          type: integer
+          minimum: 1
+          default: 1
+        prepTime:
+          type: number
+          minimum: 0
+          default: 0
+        cookTime:
+          type: number
+          minimum: 0
+          default: 0
+        instructions:
+          type: array
+          items:
+            type: string
+        category:
+          $ref: "#/components/schemas/RecipeCategory"
+          default: other
+        isCustom:
+          type: boolean
+          default: false
+        image:
+          type: string
+          nullable: true
+        avatar:
+          type: string
+          format: binary
+
+    UpdateRecipeRequest:
+      type: object
+      minProperties: 1
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 140
+        description:
+          type: string
+          maxLength: 500
+        ingredients:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/RecipeIngredient"
+        servings:
+          type: integer
+          minimum: 1
+        prepTime:
+          type: number
+          minimum: 0
+        cookTime:
+          type: number
+          minimum: 0
+        instructions:
+          type: array
+          items:
+            type: string
+        category:
+          $ref: "#/components/schemas/RecipeCategory"
+        isCustom:
+          type: boolean
+        image:
+          type: string
+          nullable: true
+        avatar:
+          type: string
+          format: binary
+
+    MealReminderConfig:
+      type: object
+      properties:
+        time:
+          type: string
+          pattern: "^(0[1-9]|1[0-2]):[0-5][0-9]\\s?(AM|PM)$"
+          example: 08:00 AM
+        enabled:
+          type: boolean
+          example: true
+
+    NotificationsSettings:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+          default: true
+        mealReminders:
+          type: boolean
+          default: true
+        breakfast:
+          $ref: "#/components/schemas/MealReminderConfig"
+        lunch:
+          $ref: "#/components/schemas/MealReminderConfig"
+        dinner:
+          $ref: "#/components/schemas/MealReminderConfig"
+        snack:
+          $ref: "#/components/schemas/MealReminderConfig"
+        dessert:
+          $ref: "#/components/schemas/MealReminderConfig"
+        other:
+          $ref: "#/components/schemas/MealReminderConfig"
+        logWeight:
+          $ref: "#/components/schemas/MealReminderConfig"
+
+    User:
+      type: object
+      properties:
+        _id:
+          type: string
+        name:
+          type: string
+          maxLength: 50
+        email:
+          type: string
+          format: email
+        googleId:
+          type: string
+          nullable: true
+        avatar:
+          type: string
+        role:
+          type: string
+          enum: [admin, user]
+          default: user
+        isVerified:
+          type: boolean
+          default: false
+        isActive:
+          type: boolean
+          default: true
+        age:
+          type: number
+          minimum: 10
+          maximum: 120
+        gender:
+          type: string
+          enum: [male, female]
+        weight:
+          type: number
+          minimum: 30
+          maximum: 300
+        height:
+          type: number
+          minimum: 100
+          maximum: 250
+        activityLevel:
+          type: string
+          enum: [sedentary, lightly_active, moderately_active, very_active]
+        goal:
+          type: string
+          enum: [lose_weight, maintain_weight, gain_muscle, gain_weight]
+        heardAboutUs:
+          type: string
+          enum: [social_media, friends, search_engine, advertisement, other]
+        hasUsedBefore:
+          type: boolean
+        desiredWeight:
+          type: number
+          minimum: 45
+          maximum: 150
+        weeklyGoalPace:
+          type: number
+          minimum: 0.1
+          maximum: 1.5
+          default: 0.5
+        paceCategory:
+          type: string
+          enum: [slow, recommended, fast]
+          default: recommended
+        dailyCalorieGoal:
+          type: number
+          minimum: 1000
+          maximum: 5000
+        mainObstacles:
+          type: array
+          items:
+            type: string
+            enum:
+              - lack_of_consistency
+              - unhealthy_eating_habits
+              - lack_of_support
+              - busy_schedule
+              - lack_of_meal_inspiration
+        estimatedMonthsToGoal:
+          type: number
+          minimum: 1
+        dietPreference:
+          type: string
+          enum: [classic, pescatarian, vegetarian, vegan]
+          default: classic
+        personalAmbition:
+          type: string
+          enum:
+            - eat_and_live_healthier
+            - boost_energy_and_mood
+            - stay_motivated_and_consistent
+            - feel_better_about_my_body
+        addBurnedCaloriesToTarget:
+          type: boolean
+          default: false
+        carryOverCalories:
+          type: boolean
+          default: false
+        healthConditions:
+          type: array
+          items:
+            type: string
+            enum:
+              - none
+              - diabetes_type_1
+              - diabetes_type_2
+              - hypertension
+              - hypothyroidism
+              - genetic_disorders
+              - other
+        healthConditionDetails:
+          type: string
+        favorites:
+          type: array
+          items:
+            type: string
+        notificationsSettings:
+          $ref: "#/components/schemas/NotificationsSettings"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CreateUserRequest:
+      type: object
+      required:
+        - name
+        - email
+        - age
+        - gender
+        - weight
+        - height
+        - activityLevel
+        - goal
+        - heardAboutUs
+        - hasUsedBefore
+        - desiredWeight
+        - mainObstacles
+        - estimatedMonthsToGoal
+        - personalAmbition
+      properties:
+        name:
+          type: string
+          maxLength: 50
+          example: Menna Atef
+        email:
+          type: string
+          format: email
+          example: menna@example.com
+        password:
+          type: string
+          pattern: "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@#$!%*?&])[A-Za-z\\d@#$!%*?&]{8,26}$"
+          description: Required unless googleId is provided
+          example: Passw0rd!
+        googleId:
+          type: string
+        avatar:
+          type: string
+        role:
+          type: string
+          enum: [admin, user]
+          default: user
+        age:
+          type: integer
+          minimum: 10
+          maximum: 120
+          example: 22
+        gender:
+          type: string
+          enum: [male, female]
+          example: female
+        weight:
+          type: number
+          minimum: 30
+          maximum: 300
+          example: 65
+        height:
+          type: number
+          minimum: 100
+          maximum: 250
+          example: 168
+        activityLevel:
+          type: string
+          enum: [sedentary, lightly_active, moderately_active, very_active]
+          example: moderately_active
+        goal:
+          type: string
+          enum: [lose_weight, maintain_weight, gain_muscle, gain_weight]
+          example: lose_weight
+        heardAboutUs:
+          type: string
+          enum: [social_media, friends, search_engine, advertisement, other]
+          example: friends
+        hasUsedBefore:
+          type: boolean
+          example: false
+        desiredWeight:
+          type: number
+          minimum: 45
+          maximum: 150
+          example: 58
+        weeklyGoalPace:
+          type: number
+          minimum: 0.1
+          maximum: 1.5
+          default: 0.5
+        paceCategory:
+          type: string
+          enum: [slow, recommended, fast]
+          default: recommended
+        dailyCalorieGoal:
+          type: number
+          minimum: 1000
+          maximum: 5000
+        mainObstacles:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            enum:
+              - lack_of_consistency
+              - unhealthy_eating_habits
+              - lack_of_support
+              - busy_schedule
+              - lack_of_meal_inspiration
+          example: [busy_schedule]
+        estimatedMonthsToGoal:
+          type: number
+          minimum: 1
+          example: 3
+        dietPreference:
+          type: string
+          enum: [classic, pescatarian, vegetarian, vegan]
+          default: classic
+        personalAmbition:
+          type: string
+          enum:
+            - eat_and_live_healthier
+            - boost_energy_and_mood
+            - stay_motivated_and_consistent
+            - feel_better_about_my_body
+          example: eat_and_live_healthier
+        addBurnedCaloriesToTarget:
+          type: boolean
+          default: false
+        carryOverCalories:
+          type: boolean
+          default: false
+        healthConditions:
+          type: array
+          items:
+            type: string
+            enum:
+              - none
+              - diabetes_type_1
+              - diabetes_type_2
+              - hypertension
+              - hypothyroidism
+              - genetic_disorders
+              - other
+          default: [none]
+        healthConditionDetails:
+          type: string
+          nullable: true
+        favorites:
+          type: array
+          items:
+            type: string
+        notificationsSettings:
+          $ref: "#/components/schemas/NotificationsSettings"
+        isVerified:
+          type: boolean
+          default: false
+        isActive:
+          type: boolean
+          default: true
+
+    UpdateUserRequest:
+      type: object
+      minProperties: 1
+      description: email and password are forbidden on this endpoint
+      properties:
+        name:
+          type: string
+          maxLength: 50
+        avatar:
+          type: string
+        role:
+          type: string
+          enum: [admin, user]
+        age:
+          type: integer
+          minimum: 10
+          maximum: 120
+        gender:
+          type: string
+          enum: [male, female]
+        weight:
+          type: number
+          minimum: 30
+          maximum: 300
+        height:
+          type: number
+          minimum: 100
+          maximum: 250
+        activityLevel:
+          type: string
+          enum: [sedentary, lightly_active, moderately_active, very_active]
+        goal:
+          type: string
+          enum: [lose_weight, maintain_weight, gain_muscle, gain_weight]
+        heardAboutUs:
+          type: string
+          enum: [social_media, friends, search_engine, advertisement, other]
+        hasUsedBefore:
+          type: boolean
+        desiredWeight:
+          type: number
+          minimum: 45
+          maximum: 150
+        weeklyGoalPace:
+          type: number
+          minimum: 0.1
+          maximum: 1.5
+        paceCategory:
+          type: string
+          enum: [slow, recommended, fast]
+        dailyCalorieGoal:
+          type: number
+          minimum: 1000
+          maximum: 5000
+        mainObstacles:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            enum:
+              - lack_of_consistency
+              - unhealthy_eating_habits
+              - lack_of_support
+              - busy_schedule
+              - lack_of_meal_inspiration
+        estimatedMonthsToGoal:
+          type: number
+          minimum: 1
+        dietPreference:
+          type: string
+          enum: [classic, pescatarian, vegetarian, vegan]
+        personalAmbition:
+          type: string
+          enum:
+            - eat_and_live_healthier
+            - boost_energy_and_mood
+            - stay_motivated_and_consistent
+            - feel_better_about_my_body
+        addBurnedCaloriesToTarget:
+          type: boolean
+        carryOverCalories:
+          type: boolean
+        healthConditions:
+          type: array
+          items:
+            type: string
+            enum:
+              - none
+              - diabetes_type_1
+              - diabetes_type_2
+              - hypertension
+              - hypothyroidism
+              - genetic_disorders
+              - other
+        healthConditionDetails:
+          type: string
+          nullable: true
+        favorites:
+          type: array
+          items:
+            type: string
+        notificationsSettings:
+          $ref: "#/components/schemas/NotificationsSettings"
+        isVerified:
+          type: boolean
+        isActive:
+          type: boolean
+
+    WaterLogEntry:
+      type: object
+      properties:
+        amount:
+          type: number
+          minimum: 1
+          example: 250
+        recordedAt:
+          type: string
+          format: date-time
+
+    WaterLog:
+      type: object
+      properties:
+        _id:
+          type: string
+        user:
+          type: string
+        amount:
+          type: number
+          minimum: 0
+          default: 0
+          example: 1500
+        dailyGoal:
+          type: number
+          minimum: 500
+          default: 3000
+          example: 2450
+        date:
+          type: string
+          pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+          example: 2026-11-30
+        logs:
+          type: array
+          items:
+            $ref: "#/components/schemas/WaterLogEntry"
+        percentage:
+          type: number
+          minimum: 0
+          maximum: 100
+          example: 61.2
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CreateWaterRequest:
+      type: object
+      properties:
+        amount:
+          type: number
+          minimum: 1
+          maximum: 15000
+          example: 500
+        dailyGoal:
+          type: number
+          minimum: 500
+          maximum: 20000
+          example: 3000
+        date:
+          type: string
+          pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+          example: 2026-11-30
+
+    DailyNutritionStats:
+      type: object
+      properties:
+        calories:
+          type: number
+          minimum: 0
+          default: 0
+        protein:
+          type: number
+          minimum: 0
+          default: 0
+        carbs:
+          type: number
+          minimum: 0
+          default: 0
+        fats:
+          type: number
+          minimum: 0
+          default: 0
+        waterMl:
+          type: number
+          minimum: 0
+          default: 0
+        sugar:
+          type: number
+          minimum: 0
+          default: 0
+        fiber:
+          type: number
+          minimum: 0
+          default: 0
+        sodium:
+          type: number
+          minimum: 0
+          default: 0
+        potassium:
+          type: number
+          minimum: 0
+          default: 0
+        cholesterol:
+          type: number
+          minimum: 0
+          default: 0
+
+    Progress:
+      type: object
+      properties:
+        _id:
+          type: string
+        user:
+          type: string
+        weight:
+          type: number
+          minimum: 30
+          maximum: 300
+          example: 64.5
+        date:
+          type: string
+          pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+          example: 2026-11-30
+        dailyStats:
+          $ref: "#/components/schemas/DailyNutritionStats"
+        energyLevel:
+          type: string
+          enum: [Low, Moderate, High]
+          default: Moderate
+        notes:
+          type: string
+          example: Feeling energetic today
+        photos:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    UpsertProgressRequest:
+      type: object
+      properties:
+        weight:
+          type: number
+          minimum: 30
+          maximum: 300
+          example: 64.5
+        date:
+          type: string
+          pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+          example: 2026-11-30
+        energyLevel:
+          type: string
+          enum: [Low, Moderate, High]
+          default: Moderate
+        notes:
+          type: string
+          maxLength: 500
+        photos:
+          type: array
+          items:
+            type: string
+
+    CursorPaginationMeta:
+      type: object
+      properties:
+        limit:
+          type: integer
+          example: 20
+        hasNextPage:
+          type: boolean
+          example: false
+        nextCursor:
+          type: string
+          nullable: true
+          example: null
+
+    StandardResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Success
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+          example: Error message
+
+paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: User login
+      description: Authenticates a user with email and password, sets HTTP-only refreshToken cookie, and returns a JWT accessToken.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: user@example.com
+                password:
+                  type: string
+                  example: Passw0rd!
+      responses:
+        "200":
+          description: Logged in successfully
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/StandardResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          accessToken:
+                            type: string
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Concurrent login request blocked by distributed lock
+        "422":
+          description: Validation error
+        "429":
+          description: Too many login attempts
+
+  /auth/googlelogin:
+    post:
+      tags: [Auth]
+      summary: Google OAuth login / registration
+      description: Verifies a Google ID token (or uses dev bypass in development mode) and logs in or creates the user account.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                idToken:
+                  type: string
+                bypassGoogle:
+                  type: boolean
+                  description: Only supported in development mode
+                email:
+                  type: string
+                  format: email
+                name:
+                  type: string
+                googleId:
+                  type: string
+      responses:
+        "200":
+          description: Google authentication successful
+        "400":
+          description: Missing token or dev bypass email
+        "401":
+          description: Invalid or expired Google token
+        "403":
+          description: Account deactivated
+        "409":
+          description: Email already linked to another Google account
+
+  /auth/register/send-otp:
+    post:
+      tags: [Auth]
+      summary: Send registration OTP email
+      description: Validates registration fields and queues a 6-digit OTP verification email.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name:
+                  type: string
+                  maxLength: 50
+                  example: Menna Atef
+                email:
+                  type: string
+                  format: email
+                  example: menna@example.com
+                password:
+                  type: string
+                  example: Passw0rd!
+      responses:
+        "200":
+          description: Verification OTP sent
+        "409":
+          description: User already exists
+        "422":
+          description: Validation error
+        "429":
+          description: Too many attempts
+
+  /auth/register/verify-otp:
+    post:
+      tags: [Auth]
+      summary: Verify registration OTP and create account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, otp]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: menna@example.com
+                otp:
+                  type: string
+                  pattern: "^[0-9]{6}$"
+                  example: "123456"
+      responses:
+        "201":
+          description: Account created successfully
+        "400":
+          description: Invalid or expired OTP
+        "409":
+          description: User already exists
+        "422":
+          description: Validation error
+
+  /auth/forgotpassword/send-otp:
+    post:
+      tags: [Auth]
+      summary: Send password reset OTP
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: user@example.com
+      responses:
+        "200":
+          description: Password reset OTP dispatched if account exists
+        "422":
+          description: Validation error
+
+  /auth/forgotpassword/verify-otp:
+    post:
+      tags: [Auth]
+      summary: Verify password reset OTP and set new password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, otp, newPassword]
+              properties:
+                email:
+                  type: string
+                  format: email
+                otp:
+                  type: string
+                  pattern: "^[0-9]{6}$"
+                newPassword:
+                  type: string
+      responses:
+        "200":
+          description: Password reset successfully
+        "400":
+          description: Invalid or expired OTP
+        "404":
+          description: User not found
+        "422":
+          description: Validation error
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Logout current session
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Logged out successfully
+        "400":
+          description: Refresh token cookie missing
+        "401":
+          description: Unauthorized
+
+  /auth/logout-all:
+    post:
+      tags: [Auth]
+      summary: Logout from all devices
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Logged out from all devices successfully
+        "401":
+          description: Unauthorized
+
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Refresh access token
+      description: Uses the HTTP-only refreshToken cookie to rotate tokens and return a new accessToken.
+      security:
+        - RefreshCookieAuth: []
+      responses:
+        "200":
+          description: Token refreshed successfully
+        "401":
+          description: Missing or invalid refresh token
+
+  /auth/sessions:
+    get:
+      tags: [Auth]
+      summary: List active user sessions
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Active sessions retrieved successfully
+        "401":
+          description: Unauthorized
+        "404":
+          description: No active sessions found
+
+  /auth/sessions/{sessionId}:
+    delete:
+      tags: [Auth]
+      summary: Revoke a specific session
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: sessionId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Session revoked successfully
+        "400":
+          description: Missing or invalid sessionId
+        "401":
+          description: Unauthorized
+        "404":
+          description: Session not found
+
+  /users/all:
+    get:
+      tags: [Users]
+      summary: Get all users (Admin only)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+        - in: query
+          name: lastId
+          schema:
+            type: string
+        - in: query
+          name: role
+          schema:
+            type: string
+            enum: [admin, user]
+        - in: query
+          name: isActive
+          schema:
+            type: boolean
+        - in: query
+          name: gender
+          schema:
+            type: string
+            enum: [male, female]
+        - in: query
+          name: goal
+          schema:
+            type: string
+            enum: [lose_weight, maintain_weight, gain_muscle, gain_weight]
+        - in: query
+          name: minAge
+          schema:
+            type: integer
+        - in: query
+          name: maxAge
+          schema:
+            type: integer
+        - in: query
+          name: minWeight
+          schema:
+            type: number
+        - in: query
+          name: maxWeight
+          schema:
+            type: number
+        - in: query
+          name: minHeight
+          schema:
+            type: number
+        - in: query
+          name: maxHeight
+          schema:
+            type: number
+      responses:
+        "200":
+          description: Users retrieved successfully
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: No users found
+
+  /users/profile:
+    get:
+      tags: [Users]
+      summary: Get current authenticated user's profile
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: User profile retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/StandardResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          user:
+                            $ref: "#/components/schemas/User"
+        "401":
+          description: Unauthorized
+        "404":
+          description: User not found
+
+  /users/add:
+    post:
+      tags: [Users]
+      summary: Create a new user (Admin only)
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUserRequest"
+          multipart/form-data:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/CreateUserRequest"
+                - type: object
+                  properties:
+                    avatar:
+                      type: string
+                      format: binary
+      responses:
+        "201":
+          description: User created successfully
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "409":
+          description: User already exists
+        "422":
+          description: Validation error
+
+  /users/delete-all:
+    delete:
+      tags: [Users]
+      summary: Delete all non-admin users (Admin only)
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Non-admin users deleted successfully
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+
+  /users/{id}:
+    get:
+      tags: [Users]
+      summary: Get user by ID (Admin only)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: User retrieved successfully
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: User not found
+    patch:
+      tags: [Users]
+      summary: Update user profile or settings (Self or Admin)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserRequest"
+          multipart/form-data:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/UpdateUserRequest"
+                - type: object
+                  properties:
+                    avatar:
+                      type: string
+                      format: binary
+      responses:
+        "200":
+          description: User updated successfully
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: User not found
+        "422":
+          description: Validation error
+    delete:
+      tags: [Users]
+      summary: Delete user by ID (Admin only)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: User deleted successfully
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: User not found
+
+  /foods/all:
+    get:
+      tags: [Foods]
+      summary: Get all foods with cursor pagination (Admin only)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+        - in: query
+          name: lastId
+          schema:
+            type: string
+        - in: query
+          name: category
+          schema:
+            $ref: "#/components/schemas/FoodCategory"
+        - in: query
+          name: isCustom
+          schema:
+            type: boolean
+        - in: query
+          name: minCalories
+          schema:
+            type: number
+        - in: query
+          name: maxCalories
+          schema:
+            type: number
+        - in: query
+          name: minProtein
+          schema:
+            type: number
+        - in: query
+          name: maxProtein
+          schema:
+            type: number
+        - in: query
+          name: minCarbs
+          schema:
+            type: number
+        - in: query
+          name: maxCarbs
+          schema:
+            type: number
+        - in: query
+          name: minFats
+          schema:
+            type: number
+        - in: query
+          name: maxFats
+          schema:
+            type: number
+      responses:
+        "200":
+          description: Foods retrieved successfully
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: No foods found
+
+  /foods/my-food:
+    get:
+      tags: [Foods]
+      summary: Get current user's custom foods
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+        - in: query
+          name: lastId
+          schema:
+            type: string
+        - in: query
+          name: category
+          schema:
+            $ref: "#/components/schemas/FoodCategory"
+        - in: query
+          name: minCalories
+          schema:
+            type: number
+        - in: query
+          name: maxCalories
+          schema:
+            type: number
+        - in: query
+          name: minProtein
+          schema:
+            type: number
+        - in: query
+          name: maxProtein
+          schema:
+            type: number
+        - in: query
+          name: minCarbs
+          schema:
+            type: number
+        - in: query
+          name: maxCarbs
+          schema:
+            type: number
+        - in: query
+          name: minFats
+          schema:
+            type: number
+        - in: query
+          name: maxFats
+          schema:
+            type: number
+      responses:
+        "200":
+          description: User custom foods retrieved successfully
+        "401":
+          description: Unauthorized
+        "404":
+          description: No custom foods found
+
+  /foods/add:
+    post:
+      tags: [Foods]
+      summary: Create a new food item
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateFoodRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/CreateFoodRequest"
+      responses:
+        "201":
+          description: Food created successfully
+        "401":
+          description: Unauthorized
+        "409":
+          description: Food already exists or concurrent request locked
+        "422":
+          description: Validation error or invalid image file
+
+  /foods/delete-all:
+    delete:
+      tags: [Foods]
+      summary: Delete all system foods (Admin only)
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: System foods deleted
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+
+  /foods/{id}:
+    get:
+      tags: [Foods]
+      summary: Get food by ID (Admin only)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Food retrieved successfully
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Food not found
+    patch:
+      tags: [Foods]
+      summary: Update food by ID (Owner or Admin)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateFoodRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/UpdateFoodRequest"
+      responses:
+        "200":
+          description: Food updated successfully
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Food not found
+        "422":
+          description: Validation error
+    delete:
+      tags: [Foods]
+      summary: Delete food by ID (Owner or Admin)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Food deleted successfully
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Food not found
+
+  /recipes/public:
+    get:
+      tags: [Recipes]
+      summary: Get public non-custom recipes
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+        - in: query
+          name: lastId
+          schema:
+            type: string
+        - in: query
+          name: category
+          schema:
+            $ref: "#/components/schemas/RecipeCategory"
+        - in: query
+          name: minTotalCalories
+          schema:
+            type: number
+        - in: query
+          name: maxTotalCalories
+          schema:
+            type: number
+        - in: query
+          name: minTotalProtein
+          schema:
+            type: number
+        - in: query
+          name: maxTotalProtein
+          schema:
+            type: number
+        - in: query
+          name: minTotalCarbs
+          schema:
+            type: number
+        - in: query
+          name: maxTotalCarbs
+          schema:
+            type: number
+        - in: query
+          name: minTotalFats
+          schema:
+            type: number
+        - in: query
+          name: maxTotalFats
+          schema:
+            type: number
+      responses:
+        "200":
+          description: Public recipes retrieved successfully
+        "401":
+          description: Unauthorized
+        "404":
+          description: No public recipes available
+
+  /recipes/all:
+    get:
+      tags: [Recipes]
+      summary: Get all recipes (Admin only)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+        - in: query
+          name: lastId
+          schema:
+            type: string
+        - in: query
+          name: category
+          schema:
+            $ref: "#/components/schemas/RecipeCategory"
+        - in: query
+          name: isCustom
+          schema:
+            type: boolean
+        - in: query
+          name: minTotalCalories
+          schema:
+            type: number
+        - in: query
+          name: maxTotalCalories
+          schema:
+            type: number
+      responses:
+        "200":
+          description: Recipes retrieved successfully
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: No recipes found
+
+  /recipes/my-recipes:
+    get:
+      tags: [Recipes]
+      summary: Get current user's custom recipes
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+        - in: query
+          name: lastId
+          schema:
+            type: string
+        - in: query
+          name: category
+          schema:
+            $ref: "#/components/schemas/RecipeCategory"
+      responses:
+        "200":
+          description: User custom recipes retrieved successfully
+        "401":
+          description: Unauthorized
+        "404":
+          description: No custom recipes found
+
+  /recipes/favorites/my-list:
+    get:
+      tags: [Recipes]
+      summary: Get current user's favorite recipes
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+        - in: query
+          name: lastId
+          schema:
+            type: string
+        - in: query
+          name: category
+          schema:
+            $ref: "#/components/schemas/RecipeCategory"
+      responses:
+        "200":
+          description: Favorite recipes retrieved successfully
+        "401":
+          description: Unauthorized
+        "404":
+          description: No favorite recipes found
+
+  /recipes/add:
+    post:
+      tags: [Recipes]
+      summary: Create a new recipe with automatic nutrient calculation
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRecipeRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/CreateRecipeRequest"
+      responses:
+        "201":
+          description: Recipe created successfully
+        "400":
+          description: Invalid food ID or incompatible ingredient unit
+        "401":
+          description: Unauthorized
+        "404":
+          description: Referenced ingredient food not found
+        "409":
+          description: Recipe already exists or concurrent request locked
+        "422":
+          description: Validation error
+
+  /recipes/delete-all:
+    delete:
+      tags: [Recipes]
+      summary: Delete all system recipes (Admin only)
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: System recipes deleted
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+
+  /recipes/{id}:
+    get:
+      tags: [Recipes]
+      summary: Get recipe by ID (Admin only)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Recipe retrieved successfully
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Recipe not found
+    patch:
+      tags: [Recipes]
+      summary: Update recipe by ID (Owner or Admin)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateRecipeRequest"
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/UpdateRecipeRequest"
+      responses:
+        "200":
+          description: Recipe updated successfully
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Recipe not found
+        "422":
+          description: Validation error
+    delete:
+      tags: [Recipes]
+      summary: Delete recipe by ID (Owner or Admin)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Recipe deleted successfully
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Recipe not found
+
+  /recipes/{recipeId}/favorite:
+    post:
+      tags: [Recipes]
+      summary: Toggle recipe in current user's favorites
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: recipeId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Favorite status toggled successfully
+        "401":
+          description: Unauthorized
+        "404":
+          description: Recipe not found
+
+  /water/my-logs:
+    get:
+      tags: [Water]
+      summary: Get current user's water logs
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+        - in: query
+          name: lastId
+          schema:
+            type: string
+        - in: query
+          name: date
+          schema:
+            type: string
+        - in: query
+          name: amount
+          schema:
+            type: number
+        - in: query
+          name: dailyGoal
+          schema:
+            type: number
+      responses:
+        "200":
+          description: Water logs retrieved successfully
+        "401":
+          description: Unauthorized
+        "404":
+          description: No water logs found
+
+  /water/all:
+    get:
+      tags: [Water]
+      summary: Get all water logs (Admin only)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+        - in: query
+          name: lastId
+          schema:
+            type: string
+        - in: query
+          name: user
+          schema:
+            type: string
+        - in: query
+          name: date
+          schema:
+            type: string
+        - in: query
+          name: minAmount
+          schema:
+            type: number
+        - in: query
+          name: maxAmount
+          schema:
+            type: number
+        - in: query
+          name: minDailyGoal
+          schema:
+            type: number
+        - in: query
+          name: maxDailyGoal
+          schema:
+            type: number
+      responses:
+        "200":
+          description: All water logs retrieved successfully
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: No water logs found
+
+  /water/add:
+    post:
+      tags: [Water]
+      summary: Add water intake or update daily water goal for a date
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWaterRequest"
+      responses:
+        "200":
+          description: Water intake recorded/updated successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/StandardResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/WaterLog"
+        "401":
+          description: Unauthorized
+        "409":
+          description: Concurrent water update locked
+        "422":
+          description: Validation error
+
+  /water/{id}:
+    delete:
+      tags: [Water]
+      summary: Delete a water log by ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Water log deleted successfully
+        "401":
+          description: Unauthorized
+        "404":
+          description: Water log not found
+
+  /progress/all:
+    get:
+      tags: [Progress]
+      summary: Get all progress records (Admin only)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+        - in: query
+          name: lastId
+          schema:
+            type: string
+        - in: query
+          name: user
+          schema:
+            type: string
+        - in: query
+          name: energyLevel
+          schema:
+            type: string
+            enum: [Low, Moderate, High]
+        - in: query
+          name: date
+          schema:
+            type: string
+        - in: query
+          name: minWeight
+          schema:
+            type: number
+        - in: query
+          name: maxWeight
+          schema:
+            type: number
+      responses:
+        "200":
+          description: All progress records retrieved successfully
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: No progress records found
+
+  /progress/my:
+    get:
+      tags: [Progress]
+      summary: Get current user's progress history
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+        - in: query
+          name: lastId
+          schema:
+            type: string
+        - in: query
+          name: energyLevel
+          schema:
+            type: string
+            enum: [Low, Moderate, High]
+        - in: query
+          name: date
+          schema:
+            type: string
+        - in: query
+          name: minWeight
+          schema:
+            type: number
+        - in: query
+          name: maxWeight
+          schema:
+            type: number
+      responses:
+        "200":
+          description: Progress history retrieved successfully
+        "401":
+          description: Unauthorized
+        "404":
+          description: No progress history found
+
+  /progress/today:
+    get:
+      tags: [Progress]
+      summary: Get today's progress record (Cairo date)
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Today progress retrieved successfully
+        "400":
+          description: Profile weight not set
+        "401":
+          description: Unauthorized
+
+  /progress:
+    post:
+      tags: [Progress]
+      summary: Create or update progress record for a date
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertProgressRequest"
+          multipart/form-data:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/UpsertProgressRequest"
+                - type: object
+                  properties:
+                    photos:
+                      type: array
+                      maxItems: 5
+                      items:
+                        type: string
+                        format: binary
+      responses:
+        "200":
+          description: Progress recorded successfully
+        "400":
+          description: Weight missing
+        "401":
+          description: Unauthorized
+        "409":
+          description: Concurrent progress update locked
+        "422":
+          description: Validation error
+
+  /progress/delete-all:
+    delete:
+      tags: [Progress]
+      summary: Delete all progress records (Admin only)
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Progress records deleted
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+
+  /progress/{id}:
+    delete:
+      tags: [Progress]
+      summary: Delete progress record by ID (Owner or Admin)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Progress record deleted successfully
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Progress record not found
+
+  /ai/personalized-plan:
+    get:
+      tags: [AI]
+      summary: Generate personalized AI nutrition plan
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: AI personalized nutrition plan generated successfully
+        "401":
+          description: Unauthorized
+        "500":
+          description: AI service error
+
+  /ai/analyze-meal-image:
+    post:
+      tags: [AI]
+      summary: Analyze meal image with AI Vision and optionally log daily intake
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [image]
+              properties:
+                image:
+                  type: string
+                  format: binary
+                plate_id:
+                  type: string
+                  default: flat_large
+                  example: flat_large
+                fill_level:
+                  type: string
+                  example: "0.75"
+                autoLog:
+                  type: string
+                  enum: ["true", "false"]
+                  default: "true"
+      responses:
+        "200":
+          description: Meal image analyzed successfully
+        "400":
+          description: Image missing
+        "401":
+          description: Unauthorized
+        "409":
+          description: Concurrent meal analysis locked
+        "422":
+          description: Unprocessable image or invalid image file type
+        "502":
+          description: AI Vision connection error
+        "504":
+          description: AI Vision timeout
+
+  /ai/recalculate:
+    post:
+      tags: [AI]
+      summary: Recalculate nutrition for a food label and weight
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [label, weight_g]
+              properties:
+                label:
+                  type: string
+                  example: koshary
+                weight_g:
+                  type: number
+                  minimum: 0
+                  example: 250
+                previousNutrition:
+                  type: object
+                  properties:
+                    kcal:
+                      type: number
+                    protein_g:
+                      type: number
+                    carbs_g:
+                      type: number
+                    fat_g:
+                      type: number
+      responses:
+        "200":
+          description: Item nutrition recalculated successfully
+        "400":
+          description: Invalid label or weight_g
+        "401":
+          description: Unauthorized
+        "409":
+          description: Concurrent recalculation locked
+
+  /ai/foods:
+    get:
+      tags: [AI]
+      summary: Search foods from AI Vision service
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: q
+          schema:
+            type: string
+            example: koshary
+      responses:
+        "200":
+          description: AI foods retrieved successfully
+        "401":
+          description: Unauthorized
+
+  /ai/plates:
+    get:
+      tags: [AI]
+      summary: Get reference plates catalog for AI Vision
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Plates catalog retrieved successfully
+        "401":
+          description: Unauthorized
+
+  /ai/chat:
+    post:
+      tags: [AI]
+      summary: Chat with AI clinical nutrition assistant
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message]
+              properties:
+                message:
+                  type: string
+                  example: What can I eat for dinner within my remaining calories?
+      responses:
+        "200":
+          description: AI response generated successfully
+        "400":
+          description: Message is required
+        "401":
+          description: Unauthorized
+        "503":
+          description: AI Chat service unavailable
+
+  /ai/regenerate-plan:
+    put:
+      tags: [AI]
+      summary: Regenerate personalized AI nutrition plan
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: AI nutrition plan regenerated successfully
+        "401":
+          description: Unauthorized
+        "409":
+          description: Concurrent plan regeneration locked

@@ -1,0 +1,19 @@
+ node_modules
+npm-debug.log
+Dockerfile*
+docker-compose*.yml
+.git
+.gitignore
+.env
+
+.biome.json
+sonar-project.properties
+load-test.js
+clinic/
+
+logs 
+*.log
+coverage
+dist
+build
+README.md
