@@ -1,3 +1,4 @@
+import YAML from "yamljs"
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,8 +10,6 @@ import { rateLimit } from "express-rate-limit";
 import helmet from "helmet";
 import hpp from "hpp";
 import mongoSanitize from "mongo-sanitize";
-import swaggerUi from "swagger-ui-express";
-import YAML from "yamljs";
 import { corsOptions } from "./config/corsOptions.js";
 import errorHandler from "./middlewares/errorHandler.js";
 import notFoundHandler from "./middlewares/notFoundHandler.js";
@@ -55,22 +54,40 @@ if (openapiDocument) {
 		res.type("text/yaml").sendFile(openapiPath);
 	});
 
-	app.use(
-		"/api-docs",
-		helmet({
-			contentSecurityPolicy: false,
-			crossOriginEmbedderPolicy: false,
-		}),
-		swaggerUi.serve,
-		swaggerUi.setup(openapiDocument, {
-			customCssUrl:
-				"https://unpkg.com/swagger-ui-dist@5.17.14/swagger-ui.css",
-			customJs: [
-				"https://unpkg.com/swagger-ui-dist@5.17.14/swagger-ui-bundle.js",
-				"https://unpkg.com/swagger-ui-dist@5.17.14/swagger-ui-standalone-preset.js",
-			],
-		}),
-	);
+	app.get("/openapi.json", (_req, res) => {
+		res.json(openapiDocument);
+	});
+
+	app.get("/api-docs", (_req, res) => {
+		res.setHeader(
+			"Content-Security-Policy",
+			"default-src * 'unsafe-inline' 'unsafe-eval' data: blob:;",
+		);
+		res.type("html").send(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Swagger UI</title>
+  <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5.17.14/swagger-ui.css" />
+</head>
+<body>
+  <div id="swagger-ui"></div>
+  <script src="https://unpkg.com/swagger-ui-dist@5.17.14/swagger-ui-bundle.js"></script>
+  <script src="https://unpkg.com/swagger-ui-dist@5.17.14/swagger-ui-standalone-preset.js"></script>
+  <script>
+    window.onload = () => {
+      SwaggerUIBundle({
+        url: "/openapi.json",
+        dom_id: "#swagger-ui",
+        presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],
+        layout: "StandaloneLayout",
+      });
+    };
+  </script>
+</body>
+</html>`);
+	});
 }
 
 app.use("/api/v1", router);
