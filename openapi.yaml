@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: NutriWise / NutriAI API
+  title: NutriWise API
   version: 1.0.0
   description: >-
     RESTful API documentation for NutriWise / NutriAI nutrition, hydration,
