@@ -8,7 +8,7 @@ info:
     nutrition & vision endpoints.
 
 servers:
-  - url: https://backendgraduation.vercel.app/api-docs   
+  - url: https://backendgraduation.vercel.app/api/v1
     description: Vercel Production / Deployment API v1 server
   - url: http://localhost:5000/api/v1
     description: Local / Development API v1 server
