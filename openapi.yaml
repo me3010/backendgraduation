@@ -1802,8 +1802,217 @@ paths:
           schema:
             type: string
       responses:
-        "200":
-          description: User retrieved successfully
+       "200":
+          description: User retrieved successfully (returns the user profile details inside data)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: User retrieved successfully.
+                  data:
+                    type: object
+                    properties:
+                      _id:
+                        type: string
+                        example: 65f1a2b3c4d5e6f7a8b9c0d1
+                      name:
+                        type: string
+                        example: mona ali
+                      email:
+                        type: string
+                        format: email
+                        example: mona@example.com
+                      googleId:
+                        type: string
+                        nullable: true
+                      avatar:
+                        type: string
+                        format: uri
+                      role:
+                        type: string
+                        enum: [admin, user]
+                        example: user
+                      isVerified:
+                        type: boolean
+                        example: false
+                      isActive:
+                        type: boolean
+                        example: true
+                      age:
+                        type: integer
+                        example: 24
+                      gender:
+                        type: string
+                        enum: [male, female]
+                        example: female
+                      weight:
+                        type: number
+                        example: 65
+                      height:
+                        type: number
+                        example: 168
+                      activityLevel:
+                        type: string
+                        enum: [sedentary, lightly_active, moderately_active, very_active]
+                        example: moderately_active
+                      goal:
+                        type: string
+                        enum: [lose_weight, maintain_weight, gain_muscle, gain_weight]
+                        example: lose_weight
+                      passwordChangedAt:
+                        type: string
+                        format: date-time
+                        nullable: true
+                      heardAboutUs:
+                        type: string
+                        enum: [social_media, friends, search_engine, advertisement, other]
+                      hasUsedBefore:
+                        type: boolean
+                      desiredWeight:
+                        type: number
+                        example: 58
+                      weeklyGoalPace:
+                        type: number
+                        example: 0.5
+                      paceCategory:
+                        type: string
+                        enum: [slow, recommended, fast]
+                        example: recommended
+                      dailyCalorieGoal:
+                        type: integer
+                        example: 1650
+                      mainObstacles:
+                        type: array
+                        items:
+                          type: string
+                          enum:
+                            - lack_of_consistency
+                            - unhealthy_eating_habits
+                            - lack_of_support
+                            - busy_schedule
+                            - lack_of_meal_inspiration
+                      estimatedMonthsToGoal:
+                        type: integer
+                        example: 4
+                      dietPreference:
+                        type: string
+                        enum: [classic, pescatarian, vegetarian, vegan]
+                        example: classic
+                      personalAmbition:
+                        type: string
+                        enum:
+                          - eat_and_live_healthier
+                          - boost_energy_and_mood
+                          - stay_motivated_and_consistent
+                          - feel_better_about_my_body
+                      addBurnedCaloriesToTarget:
+                        type: boolean
+                        example: false
+                      carryOverCalories:
+                        type: boolean
+                        example: false
+                      healthConditions:
+                        type: array
+                        items:
+                          type: string
+                          enum:
+                            - none
+                            - diabetes_type_1
+                            - diabetes_type_2
+                            - hypertension
+                            - hypothyroidism
+                            - genetic_disorders
+                            - other
+                      healthConditionDetails:
+                        type: string
+                        example: ""
+                      favorites:
+                        type: array
+                        items:
+                          type: string
+                      notificationsSettings:
+                        type: object
+                        properties:
+                          enabled:
+                            type: boolean
+                          mealReminders:
+                            type: boolean
+                          breakfast:
+                            type: object
+                            properties:
+                              time:
+                                type: string
+                                example: 08:00 AM
+                              enabled:
+                                type: boolean
+                                example: true
+                          lunch:
+                            type: object
+                            properties:
+                              time:
+                                type: string
+                                example: 12:30 PM
+                              enabled:
+                                type: boolean
+                                example: true
+                          dinner:
+                            type: object
+                            properties:
+                              time:
+                                type: string
+                                example: 06:30 PM
+                              enabled:
+                                type: boolean
+                                example: true
+                          snack:
+                            type: object
+                            properties:
+                              time:
+                                type: string
+                                example: 04:00 PM
+                              enabled:
+                                type: boolean
+                                example: false
+                          dessert:
+                            type: object
+                            properties:
+                              time:
+                                type: string
+                                example: 08:00 PM
+                              enabled:
+                                type: boolean
+                                example: false
+                          other:
+                            type: object
+                            properties:
+                              time:
+                                type: string
+                                example: 10:00 PM
+                              enabled:
+                                type: boolean
+                                example: false
+                          logWeight:
+                            type: object
+                            properties:
+                              time:
+                                type: string
+                                example: 09:00 PM
+                              enabled:
+                                type: boolean
+                                example: false
+                      createdAt:
+                        type: string
+                        format: date-time
+                      updatedAt:
+                        type: string
+                        format: date-time 
+                        
         "401":
           description: Unauthorized
         "403":
