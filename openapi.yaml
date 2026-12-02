@@ -4066,7 +4066,7 @@ paths:
                   summary: deleted
                   value:
                     success: true
-                    message: Successfully deleted 40 system recipes.
+                    message: Successfully deleted system recipes.
                 nothing_to_delete:
                   summary: nothing_to_delete
                   value:
