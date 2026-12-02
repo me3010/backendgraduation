@@ -1628,16 +1628,7 @@ paths:
               properties:
                 idToken:
                   type: string
-                bypassGoogle:
-                  type: boolean
-                  description: Only supported in development mode
-                email:
-                  type: string
-                  format: email
-                name:
-                  type: string
-                googleId:
-                  type: string
+              
       responses:
         '200':
           description: Google authentication successful
