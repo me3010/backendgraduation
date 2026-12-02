@@ -2,17 +2,20 @@ import express from "express";
 
 import {
 	addFood,
+	deleteAllFoods,
 	deleteFood,
 	getFoodById,
 	getFoods,
-	updateFood,
 	getMyFood,
-	deleteAllFoods,
+	updateFood,
 } from "../controllers/food.controller.js";
 import {
 	authenticate,
 	authorize,
 } from "../middlewares/authentecation.middleware.js";
+import { cache } from "../middlewares/cache.middleware.js";
+import { clearCache } from "../middlewares/clearCache.js";
+import { withLock } from "../middlewares/lock.middleware.js";
 import upload, {
 	validateImageBuffer,
 } from "../middlewares/upload.middleware.js";
@@ -21,10 +24,7 @@ import {
 	createFoodSchema,
 	updateFoodSchema,
 } from "../validation/food.schema.js";
-import { cache } from "../middlewares/cache.middleware.js";
-import { clearCache } from "../middlewares/clearCache.js";
 import objectIdSchema from "../validation/id.schema.js";
-import { withLock } from "../middlewares/lock.middleware.js";
 
 const router = express.Router();
 router.use(authenticate);

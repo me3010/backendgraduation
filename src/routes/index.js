@@ -1,15 +1,13 @@
 import express from "express";
-import authRoutes from "./auth.routes.js";
-import userRoutes from "./user.routes.js";
-
-import waterRoutes from "./water.routes.js";
-import recipeRoutes from "./recipe.routes.js";
-
-import foodRoutes from "./food.routes.js";
-import aiRoutes from "./ai.routes.js";
-import progressRoutes from "./progress.routes.js";
-
 import { HTTP_STATUS } from "../config/constants.js";
+import aiRoutes from "./ai.routes.js";
+import authRoutes from "./auth.routes.js";
+import foodRoutes from "./food.routes.js";
+import progressRoutes from "./progress.routes.js";
+import recipeRoutes from "./recipe.routes.js";
+import userRoutes from "./user.routes.js";
+import waterRoutes from "./water.routes.js";
+
 const router = express.Router();
 
 router.get("/health", (_req, res) =>

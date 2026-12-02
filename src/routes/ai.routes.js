@@ -1,11 +1,11 @@
 import { Router } from "express";
 import {
-	getAiPersonalizedNutritionPlan,
-	analyzeMealImage,
-	recalculateMealItem,
-	getAiFoods,
-	getAiPlates,
 	aiChatQuery,
+	analyzeMealImage,
+	getAiFoods,
+	getAiPersonalizedNutritionPlan,
+	getAiPlates,
+	recalculateMealItem,
 	regenerateAiPlan,
 } from "../controllers/ai.controller.js";
 import { authenticate } from "../middlewares/authentecation.middleware.js";

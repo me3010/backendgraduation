@@ -1,10 +1,10 @@
 import AsyncHandler from "express-async-handler";
 import { HTTP_STATUS } from "../config/constants.js";
+import { getCursorPagination } from "../middlewares/Pagination.middleware.js";
 import { Water } from "../models/index.js";
+import { getCairoDateString } from "../models/water.model.js";
 import { ApiResponse } from "../services/ApiResponse.js";
 import { AppError } from "../services/appError.js";
-import { getCursorPagination } from "../middlewares/Pagination.middleware.js";
-import { getCairoDateString } from "../models/water.model.js";
 export const addOrUpdateWater = AsyncHandler(async (req, res) => {
 	const userId = req.user._id;
 	const { amount, dailyGoal, date } = req.body;

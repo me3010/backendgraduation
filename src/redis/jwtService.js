@@ -1,15 +1,15 @@
-import jwt from "jsonwebtoken";
 import crypto from "crypto";
+import jwt from "jsonwebtoken";
 
 import { HTTP_STATUS } from "../config/constants.js";
 import environment from "../config/environment.js";
 import { User } from "../models/user.model.js";
+import { AppError } from "../services/appError.js";
 import {
 	generateTokenSchema,
 	refreshTokenSchema,
 } from "../validation/auth.schema.js";
 import redisClient from "./redisClient.js";
-import { AppError } from "../services/appError.js";
 
 ////////////////////////////////////////////
 

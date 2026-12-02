@@ -1,8 +1,8 @@
-import { User } from "../models/user.model.js";
 import { Food } from "../models/food.model.js";
-import { Recipe } from "../models/recipe.model.js";
-import { Water, getCairoDateString } from "../models/water.model.js";
 import { Progress } from "../models/progress.model.js";
+import { Recipe } from "../models/recipe.model.js";
+import { User } from "../models/user.model.js";
+import { getCairoDateString, Water } from "../models/water.model.js";
 
 const toSafeNumber = (val, fallback = 0) => {
 	const num = Number(val);

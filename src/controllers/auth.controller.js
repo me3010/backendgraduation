@@ -3,6 +3,7 @@ import { OAuth2Client } from "google-auth-library";
 import { COOKIE_OPTIONS, HTTP_STATUS } from "../config/constants.js";
 import environment from "../config/environment.js";
 import { User } from "../models/index.js";
+import { emailQueue } from "../queues/email.queue.js";
 import {
 	generateTokens,
 	getAllSessions,
@@ -15,7 +16,6 @@ import { generateSecureOtp, saveOtp, verifyOtp } from "../redis/otpService.js";
 import { ApiResponse } from "../services/ApiResponse.js";
 import { AppError } from "../services/appError.js";
 import { passwordOtpHtml, registerOtpHtml } from "../services/htmlTemplates.js";
-import { emailQueue } from "../queues/email.queue.js";
 //up
 export const register = AsyncHandler(async (req, res) => {
 	const { name, email, password } = req.body;

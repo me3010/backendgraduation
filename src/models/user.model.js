@@ -1,11 +1,11 @@
-import mongoose from "mongoose";
 import bcrypt from "bcrypt";
+import mongoose from "mongoose";
 import validator from "validator";
 import { MODEL_OPTIONS } from "../config/constants.js";
 import {
-	Water,
 	calculateWaterDailyGoal,
 	getCairoDateString,
+	Water,
 } from "./water.model.js";
 
 const userSchema = new mongoose.Schema(

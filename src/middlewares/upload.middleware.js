@@ -1,8 +1,9 @@
-import multer from "multer";
 import { fileTypeFromBuffer } from "file-type";
+import multer from "multer";
 
 import { HTTP_STATUS } from "../config/constants.js";
 import { AppError } from "./../services/appError.js";
+
 ////////////////////////////////////////////////
 
 const storage = multer.memoryStorage();

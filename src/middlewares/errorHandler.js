@@ -2,6 +2,7 @@ import { HTTP_STATUS } from "../config/constants.js";
 import environment from "../config/environment.js";
 import { AppError } from "../services/appError.js";
 import logger from "./../services/logger.js";
+
 ////////////////////////////////////////////////
 const errorHandler = (err, req, res, _next) => {
 	let error = err;

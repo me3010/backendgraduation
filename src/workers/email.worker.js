@@ -1,6 +1,6 @@
-import { createWorker } from "./sync.worker.js";
 import logger from "../services/logger.js";
 import { sendEmail } from "../services/sendEmail.js";
+import { createWorker } from "./sync.worker.js";
 
 const emailWorker = createWorker(
 	"email-queue",

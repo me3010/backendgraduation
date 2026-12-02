@@ -1,6 +1,6 @@
 import { AppError } from "../services/appError.js";
-import environment from "./environment.js";
 import { HTTP_STATUS } from "./constants.js";
+import environment from "./environment.js";
 
 const allowedOrigins = environment.isProduction
 	? new Set(

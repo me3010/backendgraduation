@@ -2,17 +2,20 @@ import express from "express";
 
 import {
 	createUser,
+	deleteAllUsers,
 	deleteUser,
+	getprofile,
 	getUserById,
 	getUsers,
 	updateUser,
-	getprofile,
-	deleteAllUsers,
 } from "../controllers/user.controller.js";
 import {
 	authenticate,
 	authorize,
 } from "../middlewares/authentecation.middleware.js";
+import { cache } from "../middlewares/cache.middleware.js";
+import { clearCache } from "../middlewares/clearCache.js";
+import { withLock } from "../middlewares/lock.middleware.js";
 import upload, {
 	validateImageBuffer,
 } from "../middlewares/upload.middleware.js";
@@ -21,10 +24,8 @@ import {
 	createUserSchema,
 	updateUserSchema,
 } from "../validation/auth.schema.js";
-import { cache } from "../middlewares/cache.middleware.js";
-import { clearCache } from "../middlewares/clearCache.js";
 import objectIdSchema from "../validation/id.schema.js";
-import { withLock } from "../middlewares/lock.middleware.js";
+
 const router = express.Router();
 router.use(authenticate);
 

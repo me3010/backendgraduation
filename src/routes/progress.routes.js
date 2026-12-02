@@ -1,25 +1,25 @@
 import { Router } from "express";
 import {
-	upsertProgress,
-	getProgressHistory,
-	getAllProgress,
-	getTodayProgress,
-	deleteProgress,
 	deleteAllProgress,
+	deleteProgress,
+	getAllProgress,
+	getProgressHistory,
+	getTodayProgress,
+	upsertProgress,
 } from "../controllers/progress.controller.js";
 import {
 	authenticate,
 	authorize,
 } from "../middlewares/authentecation.middleware.js";
+import { cache } from "../middlewares/cache.middleware.js";
+import { clearCache } from "../middlewares/clearCache.js";
+import { withLock } from "../middlewares/lock.middleware.js";
 import upload, {
 	validateImageBuffer,
 } from "../middlewares/upload.middleware.js";
 import validate from "../middlewares/validation.middleware.js";
-import { createProgressSchema } from "../validation/progress.schema.js";
 import objectIdSchema from "../validation/id.schema.js";
-import { clearCache } from "../middlewares/clearCache.js";
-import { cache } from "../middlewares/cache.middleware.js";
-import { withLock } from "../middlewares/lock.middleware.js";
+import { createProgressSchema } from "../validation/progress.schema.js";
 
 const router = Router();
 

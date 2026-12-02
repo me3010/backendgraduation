@@ -1,6 +1,6 @@
+import { HTTP_STATUS } from "../config/constants.js";
 import environment from "../config/environment.js";
 import { AppError } from "./appError.js";
-import { HTTP_STATUS } from "../config/constants.js";
 
 const buildMockPlateAnalysis = (plateId = "flat_large") => ({
 	items: [

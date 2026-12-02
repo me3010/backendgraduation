@@ -1,7 +1,6 @@
 import express from "express";
 
 import {
-	refresh,
 	deleteSession,
 	forgotPassword,
 	getSessions,
@@ -9,14 +8,15 @@ import {
 	login,
 	logout,
 	logoutAll,
+	refresh,
 	register,
 	verifyForgotPasswordOtp,
 	verifyRegisterOtp,
 } from "../controllers/auth.controller.js";
 import { authenticate } from "../middlewares/authentecation.middleware.js";
 import { authLimiter } from "../middlewares/authLimiter.js";
-import validate from "../middlewares/validation.middleware.js";
 import { withLock } from "../middlewares/lock.middleware.js";
+import validate from "../middlewares/validation.middleware.js";
 
 import {
 	deleteSessionParamsSchema,

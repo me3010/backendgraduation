@@ -1,15 +1,15 @@
 import AsyncHandler from "express-async-handler";
 import { HTTP_STATUS } from "../config/constants.js";
+import environment from "../config/environment.js";
+import { getCursorPagination } from "../middlewares/Pagination.middleware.js";
 import { User } from "../models/index.js";
 import { ApiResponse } from "../services/ApiResponse.js";
 import { AppError } from "../services/appError.js";
 import {
 	deleteImages,
-	uploadImages,
 	getPublicId,
+	uploadImages,
 } from "../services/cloudinary.js";
-import environment from "../config/environment.js";
-import { getCursorPagination } from "../middlewares/Pagination.middleware.js";
 
 export const createUser = AsyncHandler(async (req, res) => {
 	const { email, avatar: avatarUrlFromJson, ...userData } = req.body;

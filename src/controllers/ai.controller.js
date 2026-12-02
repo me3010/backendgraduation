@@ -1,20 +1,20 @@
 import AsyncHandler from "express-async-handler";
 import { HTTP_STATUS } from "../config/constants.js";
-import { User, Progress, Water } from "../models/index.js";
+import { Progress, User, Water } from "../models/index.js";
 import { getCairoDateString } from "../models/water.model.js";
 import { ApiResponse } from "../services/ApiResponse.js";
-import { AppError } from "../services/appError.js";
+import {
+	generateAiChatReply,
+	generateAiNutritionPlan,
+} from "../services/ai.service.js";
 import { buildUserAiContext } from "../services/aiContext.service.js";
 import {
-	generateAiNutritionPlan,
-	generateAiChatReply,
-} from "../services/ai.service.js";
-import {
 	analyzePlateWithAiVision,
+	getAiVisionPlates,
 	recalculateItemWithAiVision,
 	searchAiVisionFoods,
-	getAiVisionPlates,
 } from "../services/aiVision.service.js";
+import { AppError } from "../services/appError.js";
 
 const toSafeDecimal = (val, fallback = 0) => {
 	const num = Number(val);

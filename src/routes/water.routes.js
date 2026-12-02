@@ -1,20 +1,21 @@
 import express from "express";
 import {
 	addOrUpdateWater,
+	deleteWaterLog,
 	getAllWaterLogs,
 	getMyWaterLogs,
-	deleteWaterLog,
 } from "../controllers/water.controller.js";
 import {
 	authenticate,
 	authorize,
 } from "../middlewares/authentecation.middleware.js";
-import validate from "../middlewares/validation.middleware.js";
-import { createWaterSchema } from "../validation/water.schema.js";
 import { cache } from "../middlewares/cache.middleware.js";
 import { clearCache } from "../middlewares/clearCache.js";
-import objectIdSchema from "../validation/id.schema.js";
 import { withLock } from "./../middlewares/lock.middleware.js";
+import validate from "../middlewares/validation.middleware.js";
+import objectIdSchema from "../validation/id.schema.js";
+import { createWaterSchema } from "../validation/water.schema.js";
+
 const router = express.Router();
 
 router.use(authenticate);

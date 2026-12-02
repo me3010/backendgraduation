@@ -1,8 +1,8 @@
 import { v2 as cloudinary } from "cloudinary";
 import { HTTP_STATUS } from "../config/constants.js";
 import environment from "../config/environment.js";
-import logger from "./logger.js";
 import { AppError } from "./appError.js";
+import logger from "./logger.js";
 
 cloudinary.config({
 	cloud_name: environment.cloudinary.cloudinaryCloudName,
