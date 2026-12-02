@@ -5104,7 +5104,7 @@ paths:
                   summary: deleted
                   value:
                     success: true
-                    message: Successfully deleted 30 progress records.
+                    message: Successfully deleted progress records.
                 nothing_to_delete:
                   summary: nothing_to_delete
                   value:
