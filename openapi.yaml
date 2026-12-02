@@ -3115,7 +3115,7 @@ paths:
                   summary: deleted
                   value:
                     success: true
-                    message: Successfully deleted 150 system foods.
+                    message: Successfully deleted system foods.
                 nothing_to_delete:
                   summary: nothing_to_delete
                   value:
