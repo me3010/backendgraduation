@@ -2461,7 +2461,7 @@ paths:
                 $ref: '#/components/schemas/StandardResponse'
               example:
                 success: true
-                message: Successfully deleted 12 users from the system.
+                message: Successfully deleted users from the system.
         '401':
           description: Unauthorized
           content:
