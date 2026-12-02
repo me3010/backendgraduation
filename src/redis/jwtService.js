@@ -204,7 +204,6 @@ export const revokeUserSessions = async (userId) => {
 };
 
 /////////////////////////////////////////////////////////////////////
-
 export const getAllSessions = async (userId) => {
 	const sessionIds = await redisClient.sMembers(`user:${userId}:sessions`);
 	if (!sessionIds.length) return [];
@@ -214,7 +213,10 @@ export const getAllSessions = async (userId) => {
 
 	return sessionDataStrings
 		.filter((data) => data !== null)
-		.map((data) => JSON.parse(data));
+		.map((data) => {
+			const { refreshToken: _refreshToken, ...safeSession } = JSON.parse(data);
+			return safeSession;
+		});
 };
 
 /////////////////////////////////////////////////////////////////////

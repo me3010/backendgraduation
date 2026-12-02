@@ -22,9 +22,7 @@ export const register = AsyncHandler(async (req, res) => {
 
 	const exists = await User.findOne({ email }).lean().exec();
 	if (exists) {
-		return res
-			.status(HTTP_STATUS.CONFLICT)
-			.send(ApiResponse("User already exists."));
+		throw new AppError("User already exists.", HTTP_STATUS.CONFLICT);
 	}
 
 	const otp = generateSecureOtp();
@@ -63,9 +61,7 @@ export const verifyRegisterOtp = AsyncHandler(async (req, res) => {
 		.exec();
 
 	if (existingUser) {
-		return res
-			.status(HTTP_STATUS.CONFLICT)
-			.send(ApiResponse("User already exists."));
+		throw new AppError("User already exists.", HTTP_STATUS.CONFLICT);
 	}
 
 	const user = new User({
@@ -302,9 +298,10 @@ export const logout = AsyncHandler(async (req, res) => {
 	const refreshToken = req.cookies?.refreshToken;
 	const userId = req.user._id;
 	if (!refreshToken) {
-		return res
-			.status(HTTP_STATUS.BAD_REQUEST)
-			.send(ApiResponse("Already logged out or session does not exist."));
+		throw new AppError(
+			"Already logged out or session does not exist.",
+			HTTP_STATUS.BAD_REQUEST,
+		);
 	}
 
 	await revokeRefreshToken(userId, refreshToken);
@@ -329,9 +326,10 @@ export const refresh = AsyncHandler(async (req, res) => {
 	const { refreshToken } = req.cookies || {};
 
 	if (!refreshToken) {
-		return res
-			.status(HTTP_STATUS.UNAUTHORIZED)
-			.send(ApiResponse("Refresh token not found. Please log in again."));
+		throw new AppError(
+			"Refresh token not found. Please log in again.",
+			HTTP_STATUS.UNAUTHORIZED,
+		);
 	}
 	const currentIp = req.ip;
 	const currentUserAgent = req.headers["user-agent"];
@@ -357,9 +355,7 @@ export const getSessions = AsyncHandler(async (req, res) => {
 	const sessions = await getAllSessions(userId);
 
 	if (!sessions || sessions.length === 0) {
-		return res
-			.status(HTTP_STATUS.NOT_FOUND)
-			.send(ApiResponse("No active sessions found."));
+		throw new AppError("No active sessions found.", HTTP_STATUS.NOT_FOUND);
 	}
 	return res
 		.status(HTTP_STATUS.OK)
@@ -371,17 +367,19 @@ export const deleteSession = AsyncHandler(async (req, res) => {
 	const { sessionId } = req.params;
 
 	if (!userId || !sessionId) {
-		return res
-			.status(HTTP_STATUS.BAD_REQUEST)
-			.send(ApiResponse("User ID and Session ID are required."));
+		throw new AppError(
+			"User ID and Session ID are required.",
+			HTTP_STATUS.BAD_REQUEST,
+		);
 	}
 
 	const isRevoked = await revokeSpecificSession(userId, sessionId);
 
 	if (!isRevoked) {
-		return res
-			.status(HTTP_STATUS.NOT_FOUND)
-			.send(ApiResponse("Session not found or already revoked."));
+		throw new AppError(
+			"Session not found or already revoked.",
+			HTTP_STATUS.NOT_FOUND,
+		);
 	}
 
 	return res

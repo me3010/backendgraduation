@@ -1,4 +1,4 @@
-import YAML from "yamljs"
+import YAML from "yamljs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

@@ -22,7 +22,7 @@ const errorHandler = (err, req, res, _next) => {
 
 	if (error.code === "LIMIT_FILE_SIZE") {
 		error = new AppError(
-			"File size is too large. Max limit is 5MB.",
+			"File size is too large. Max limit is 10MB.",
 			HTTP_STATUS.UNPROCESSABLE_ENTITY,
 		);
 	}
@@ -39,6 +39,18 @@ const errorHandler = (err, req, res, _next) => {
 		);
 	}
 
+	if (error.code === "LIMIT_FILE_COUNT") {
+		error = new AppError(
+			"Too many files. Max limit is 5 files.",
+			HTTP_STATUS.UNPROCESSABLE_ENTITY,
+		);
+	}
+	if (error.code === "LIMIT_UNEXPECTED_FILE") {
+		error = new AppError(
+			`Unexpected file field: ${error.field}.`,
+			HTTP_STATUS.UNPROCESSABLE_ENTITY,
+		);
+	}
 	const statusCode = error.statusCode || HTTP_STATUS.INTERNAL_ERROR;
 	const isOperational = error.isOperational || false;
 	const message =
