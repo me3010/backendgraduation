@@ -5517,7 +5517,49 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-   /ai/plates:
+  
+    get:
+      tags:
+      - AI
+      summary: Search foods from AI Vision service
+      security:
+      - BearerAuth: []
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+          example: koshary
+      responses:
+        '200':
+          description: 'AI foods retrieved successfully. Note: when the list is empty the `data` key is omitted
+            entirely (ApiResponse drops empty data).'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/StandardResponse'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/AiFoodItem'
+              example:
+                success: true
+                message: AI foods retrieved successfully.
+                data:
+                - label: koshary
+                  label_ar: كشري
+                  units:
+                  - *id008
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /ai/plates:
     get:
       tags:
       - AI
