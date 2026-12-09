@@ -504,6 +504,9 @@ components:
         image:
           type: string
           nullable: true
+        avatar:
+          type: string
+          format: binary
     UpdateRecipeRequest:
       type: object
       minProperties: 1
@@ -2458,7 +2461,7 @@ paths:
                 $ref: '#/components/schemas/StandardResponse'
               example:
                 success: true
-                message: Successfully deleted users from the system.
+                message: Successfully deleted 12 users from the system.
         '401':
           description: Unauthorized
           content:
@@ -3112,7 +3115,7 @@ paths:
                   summary: deleted
                   value:
                     success: true
-                    message: Successfully deleted system foods.
+                    message: Successfully deleted 150 system foods.
                 nothing_to_delete:
                   summary: nothing_to_delete
                   value:
@@ -4063,7 +4066,7 @@ paths:
                   summary: deleted
                   value:
                     success: true
-                    message: Successfully deleted system recipes.
+                    message: Successfully deleted 40 system recipes.
                 nothing_to_delete:
                   summary: nothing_to_delete
                   value:
@@ -5101,7 +5104,7 @@ paths:
                   summary: deleted
                   value:
                     success: true
-                    message: Successfully deleted progress records.
+                    message: Successfully deleted 30 progress records.
                 nothing_to_delete:
                   summary: nothing_to_delete
                   value:
@@ -5513,7 +5516,49 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse
+                $ref: '#/components/schemas/ErrorResponse'
+  
+    get:
+      tags:
+      - AI
+      summary: Search foods from AI Vision service
+      security:
+      - BearerAuth: []
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+          example: koshary
+      responses:
+        '200':
+          description: 'AI foods retrieved successfully. Note: when the list is empty the `data` key is omitted
+            entirely (ApiResponse drops empty data).'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/StandardResponse'
+                - type: object
+                  properties:
+                    data:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/AiFoodItem'
+              example:
+                success: true
+                message: AI foods retrieved successfully.
+                data:
+                - label: koshary
+                  label_ar: كشري
+                  units:
+                  - *id008
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /ai/plates:
     get:
       tags:
