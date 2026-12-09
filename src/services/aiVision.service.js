@@ -185,46 +185,6 @@ export const recalculateItemWithAiVision = async ({ label, weight_g }) => {
 	return data;
 };
 
-export const searchAiVisionFoods = async (query = "") => {
-	const { baseUrl, apiKey, timeoutMs } = environment.aiVision || {};
-
-	if (!baseUrl) {
-		return [
-			{
-				label: "koshary",
-				label_ar: "كشري",
-				units: [
-					{
-						unit_en: "medium plate",
-						unit_ar: "طبق متوسط",
-						grams: 200,
-						is_default: true,
-					},
-				],
-			},
-		];
-	}
-
-	const url = `${baseUrl.replace(/\/$/, "")}/foods?q=${encodeURIComponent(query)}`;
-	const response = await fetchWithTimeout(
-		url,
-		{
-			method: "GET",
-			headers: { "X-API-Key": apiKey },
-		},
-		timeoutMs,
-	);
-
-	const data = await response.json().catch(() => []);
-	if (!response.ok) {
-		throw new AppError(
-			"Failed to fetch foods from AI service.",
-			response.status,
-		);
-	}
-	return data;
-};
-
 export const getAiVisionPlates = async () => {
 	const { baseUrl, apiKey, timeoutMs } = environment.aiVision || {};
 

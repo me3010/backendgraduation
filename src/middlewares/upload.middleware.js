@@ -12,13 +12,13 @@ const fileFilter = (_req, file, cb) => {
 	if (file.mimetype?.startsWith("image/")) {
 		cb(null, true);
 	} else {
-		cb(
-			new AppError(
-				"Invalid file type! Only image files are allowed.",
-				HTTP_STATUS.UNPROCESSABLE_ENTITY,
-			),
-			false,
+		const error = new AppError(
+			"Invalid file type! Only image files are allowed.",
+			HTTP_STATUS.UNSUPPORTED_MEDIA_TYPE,
 		);
+		error.code = "UNSUPPORTED_FORMAT";
+		error.messageAr = "صيغة الملف غير مدعومة. يرجى رفع صورة صالحة.";
+		cb(error, false);
 	}
 };
 
@@ -54,27 +54,31 @@ export const validateImageBuffer = async (req, _res, next) => {
 		"image/png",
 		"image/webp",
 		"image/jpg",
+		"image/heic",
+		"image/heif",
 	];
 
 	for (const file of filesToVerify) {
 		if (!file.buffer) {
-			return next(
-				new AppError(
-					"File buffer is missing or corrupted.",
-					HTTP_STATUS.UNPROCESSABLE_ENTITY,
-				),
+			const error = new AppError(
+				"File buffer is missing or corrupted.",
+				HTTP_STATUS.UNSUPPORTED_MEDIA_TYPE,
 			);
+			error.code = "UNSUPPORTED_FORMAT";
+			error.messageAr = "محتوى الملف غير صالح أو تالف.";
+			return next(error);
 		}
 
 		const detectedType = await fileTypeFromBuffer(file.buffer);
 
 		if (!detectedType || !allowedImageMimes.includes(detectedType.mime)) {
-			return next(
-				new AppError(
-					`Security Alert: The uploaded file content for "${file.originalname}" does not match a valid image format.`,
-					HTTP_STATUS.UNPROCESSABLE_ENTITY,
-				),
+			const error = new AppError(
+				`Security Alert: The uploaded file content for "${file.originalname}" does not match a valid image format.`,
+				HTTP_STATUS.UNSUPPORTED_MEDIA_TYPE,
 			);
+			error.code = "UNSUPPORTED_FORMAT";
+			error.messageAr = "محتوى الملف لا يطابق صيغة صورة صالحة.";
+			return next(error);
 		}
 	}
 

@@ -2,7 +2,6 @@ import { Router } from "express";
 import {
 	aiChatQuery,
 	analyzeMealImage,
-	getAiFoods,
 	getAiPersonalizedNutritionPlan,
 	getAiPlates,
 	recalculateMealItem,
@@ -38,8 +37,6 @@ router.post(
 	withLock((req) => `ai:recalculate:${req.user._id}`, 15000),
 	recalculateMealItem,
 );
-
-router.get("/foods", getAiFoods);
 
 router.get("/plates", getAiPlates);
 

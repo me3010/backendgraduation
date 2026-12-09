@@ -12,7 +12,6 @@ import {
 	analyzePlateWithAiVision,
 	getAiVisionPlates,
 	recalculateItemWithAiVision,
-	searchAiVisionFoods,
 } from "../services/aiVision.service.js";
 import { AppError } from "../services/appError.js";
 
@@ -233,16 +232,6 @@ export const recalculateMealItem = AsyncHandler(async (req, res) => {
 		.send(
 			ApiResponse("Item nutrition recalculated successfully.", newNutrition),
 		);
-});
-
-export const getAiFoods = AsyncHandler(async (req, res) => {
-	const query = String(req.query?.q ?? "").trim();
-	const foods = await searchAiVisionFoods(query);
-	const safeFoods = Array.isArray(foods) ? foods : [];
-
-	res
-		.status(HTTP_STATUS.OK)
-		.send(ApiResponse("AI foods retrieved successfully.", safeFoods));
 });
 
 export const getAiPlates = AsyncHandler(async (_, res) => {
