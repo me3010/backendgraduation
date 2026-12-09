@@ -504,9 +504,6 @@ components:
         image:
           type: string
           nullable: true
-        avatar:
-          type: string
-          format: binary
     UpdateRecipeRequest:
       type: object
       minProperties: 1
